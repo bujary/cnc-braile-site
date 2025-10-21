@@ -57,6 +57,11 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        grid: "hsl(var(--grid))",
+        "grid-line": "hsl(var(--grid-line))",
+        "canvas-bg": "hsl(var(--canvas-bg))",
+        "dot-braille": "hsl(var(--dot-braille))",
+        warning: "hsl(var(--warning))",
       },
       borderRadius: {
         lg: "var(--radius)",
