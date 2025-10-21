@@ -93,14 +93,14 @@ export const BrailleCanvas = ({
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!isDragging) return;
+    if (!isDragging || !brailleData) return;
 
     const newX = (e.clientX - dragStart.x) / scale;
     const newY = (e.clientY - dragStart.y) / scale;
 
-    // Clamp values to paper bounds
-    const clampedX = Math.max(0, Math.min(newX, paperWidth - (brailleData?.width || 0)));
-    const clampedY = Math.max(0, Math.min(newY, paperHeight - (brailleData?.height || 0)));
+    // Clamp values to keep text inside paper bounds
+    const clampedX = Math.max(0, Math.min(newX, paperWidth - brailleData.width));
+    const clampedY = Math.max(0, Math.min(newY, paperHeight - brailleData.height));
 
     onOffsetChange(clampedX, clampedY);
   };

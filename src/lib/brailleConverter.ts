@@ -1,15 +1,58 @@
-// Braille Unicode mapping for Portuguese characters
+// Braille Unicode mapping for Portuguese (PT-BR) characters
+// Based on official Portuguese Braille standards
 const brailleMap: { [key: string]: string } = {
+  // Lowercase letters
   'a': '⠁', 'b': '⠃', 'c': '⠉', 'd': '⠙', 'e': '⠑', 'f': '⠋', 'g': '⠛',
   'h': '⠓', 'i': '⠊', 'j': '⠚', 'k': '⠅', 'l': '⠇', 'm': '⠍', 'n': '⠝',
   'o': '⠕', 'p': '⠏', 'q': '⠟', 'r': '⠗', 's': '⠎', 't': '⠞', 'u': '⠥',
   'v': '⠧', 'w': '⠺', 'x': '⠭', 'y': '⠽', 'z': '⠵',
-  'á': '⠷', 'à': '⠈⠁', 'â': '⠡', 'ã': '⠩', 'ç': '⠯', 'é': '⠿', 'ê': '⠣',
-  'í': '⠌', 'ó': '⠬', 'ô': '⠹', 'õ': '⠾', 'ú': '⠾',
-  '1': '⠁', '2': '⠃', '3': '⠉', '4': '⠙', '5': '⠑',
-  '6': '⠋', '7': '⠛', '8': '⠓', '9': '⠊', '0': '⠚',
-  ' ': ' ', '.': '⠲', ',': '⠂', '?': '⠦', '!': '⠖',
-  ':': '⠒', ';': '⠆', '-': '⠤', '(': '⠶', ')': '⠶'
+  
+  // Uppercase indicator + letter (capital sign is ⠨)
+  'A': '⠨⠁', 'B': '⠨⠃', 'C': '⠨⠉', 'D': '⠨⠙', 'E': '⠨⠑', 'F': '⠨⠋', 'G': '⠨⠛',
+  'H': '⠨⠓', 'I': '⠨⠊', 'J': '⠨⠚', 'K': '⠨⠅', 'L': '⠨⠇', 'M': '⠨⠍', 'N': '⠨⠝',
+  'O': '⠨⠕', 'P': '⠨⠏', 'Q': '⠨⠟', 'R': '⠨⠗', 'S': '⠨⠎', 'T': '⠨⠞', 'U': '⠨⠥',
+  'V': '⠨⠧', 'W': '⠨⠺', 'X': '⠨⠭', 'Y': '⠨⠽', 'Z': '⠨⠵',
+  
+  // Portuguese accented characters (lowercase)
+  'á': '⠷', 'à': '⠷', 'â': '⠡', 'ã': '⠩', 
+  'é': '⠮', 'ê': '⠣', 
+  'í': '⠌', 
+  'ó': '⠬', 'ô': '⠹', 'õ': '⠻',
+  'ú': '⠾', 'ü': '⠳',
+  'ç': '⠯',
+  
+  // Portuguese accented characters (uppercase)
+  'Á': '⠨⠷', 'À': '⠨⠷', 'Â': '⠨⠡', 'Ã': '⠨⠩',
+  'É': '⠨⠮', 'Ê': '⠨⠣',
+  'Í': '⠨⠌',
+  'Ó': '⠨⠬', 'Ô': '⠨⠹', 'Õ': '⠨⠻',
+  'Ú': '⠨⠾', 'Ü': '⠨⠳',
+  'Ç': '⠨⠯',
+  
+  // Numbers (with number sign ⠼)
+  '1': '⠼⠁', '2': '⠼⠃', '3': '⠼⠉', '4': '⠼⠙', '5': '⠼⠑',
+  '6': '⠼⠋', '7': '⠼⠛', '8': '⠼⠓', '9': '⠼⠊', '0': '⠼⠚',
+  
+  // Punctuation
+  ' ': ' ',
+  '.': '⠲', ',': '⠂', ';': '⠆', ':': '⠒',
+  '?': '⠦', '!': '⠖', 
+  '-': '⠤', '—': '⠤⠤',
+  '(': '⠣', ')': '⠜',
+  '[': '⠷', ']': '⠾',
+  '«': '⠦', '»': '⠴',
+  "'": '⠄',
+  '/': '⠸⠌', '\\': '⠸⠡',
+  '@': '⠈⠁',
+  '#': '⠼⠸',
+  '%': '⠚⠌',
+  '&': '⠯⠯',
+  '*': '⠐⠔',
+  '+': '⠬',
+  '=': '⠶',
+  '<': '⠣⠔',
+  '>': '⠜⠔',
+  '\n': '\n'
 };
 
 // Convert Braille character to dot pattern (which dots are raised)
@@ -53,26 +96,39 @@ export interface BrailleText {
 }
 
 export const convertTextToBraille = (text: string): string => {
-  return text.toLowerCase().split('').map(char => brailleMap[char] || char).join('');
+  return text.split('').map(char => {
+    // Keep newlines as they are
+    if (char === '\n') return '\n';
+    // Map character or keep original if not found
+    return brailleMap[char] || char;
+  }).join('');
 };
 
 export const getBrailleDots = (
   text: string,
   dotSize: number = 2,
   dotSpacing: number = 2.5,
-  charSpacing: number = 6
+  charSpacing: number = 6,
+  lineSpacing: number = 10
 ): BrailleText => {
   const brailleText = convertTextToBraille(text);
   const chars: BrailleChar[] = [];
   let currentX = 0;
+  let currentY = 0;
+  let maxWidth = 0;
   
   for (const brailleChar of brailleText) {
-    if (brailleChar === ' ') {
-      currentX += charSpacing * 2;
+    // Handle newline
+    if (brailleChar === '\n') {
+      maxWidth = Math.max(maxWidth, currentX);
+      currentX = 0;
+      currentY += lineSpacing;
       continue;
     }
     
-    if (brailleChar === '\n') {
+    // Handle space
+    if (brailleChar === ' ') {
+      currentX += charSpacing * 1.5; // Wider space between words
       continue;
     }
     
@@ -95,7 +151,7 @@ export const getBrailleDots = (
       const pos = dotPositions[dotNum];
       charDots.push({
         x: currentX + pos.col * dotSpacing,
-        y: pos.row * dotSpacing
+        y: currentY + pos.row * dotSpacing
       });
     });
     
@@ -107,9 +163,11 @@ export const getBrailleDots = (
     currentX += charSpacing;
   }
   
+  maxWidth = Math.max(maxWidth, currentX);
+  
   return {
     chars,
-    width: currentX,
-    height: dotSpacing * 3 + dotSize
+    width: maxWidth,
+    height: currentY + dotSpacing * 3 + dotSize
   };
 };

@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { BrailleCanvas } from '@/components/BrailleCanvas';
 import { ControlPanel } from '@/components/ControlPanel';
+import { GCodePreview } from '@/components/GCodePreview';
 import { getBrailleDots, BrailleText } from '@/lib/brailleConverter';
 import { generateGCode, downloadGCode } from '@/lib/gcodeGenerator';
 import { generateSVG, downloadSVG } from '@/lib/svgGenerator';
@@ -28,10 +29,34 @@ const Index = () => {
     if (text.trim()) {
       const data = getBrailleDots(text, dotSize);
       setBrailleData(data);
+      
+      // Adjust offset if text goes out of bounds
+      const currentPaper = paperSize.name === 'Custom' 
+        ? { ...paperSize, width: customWidth, height: customHeight }
+        : paperSize;
+      
+      if (offsetX + data.width > currentPaper.width) {
+        setOffsetX(Math.max(0, currentPaper.width - data.width));
+      }
+      if (offsetY + data.height > currentPaper.height) {
+        setOffsetY(Math.max(0, currentPaper.height - data.height));
+      }
     } else {
       setBrailleData(null);
     }
-  }, [text]);
+  }, [text, paperSize, customWidth, customHeight]);
+
+  const gcode = useMemo(() => {
+    if (!brailleData) return '';
+    
+    return generateGCode(brailleData, offsetX, offsetY, {
+      zUpCommand,
+      zDownCommand,
+      feedRate: 1000,
+      dotDepth: 0.5,
+      safetyHeight: 5
+    });
+  }, [brailleData, offsetX, offsetY, zUpCommand, zDownCommand]);
 
   const handleExportSVG = () => {
     if (!brailleData) {
@@ -45,18 +70,11 @@ const Index = () => {
   };
 
   const handleExportGCode = () => {
-    if (!brailleData) {
+    if (!gcode) {
       toast.error('Digite algum texto primeiro');
       return;
     }
 
-    const gcode = generateGCode(brailleData, offsetX, offsetY, {
-      zUpCommand,
-      zDownCommand,
-      feedRate: 1000,
-      dotDepth: 0.5,
-      safetyHeight: 5
-    });
     downloadGCode(gcode);
     toast.success('G-code exportado com sucesso!');
   };
@@ -145,6 +163,8 @@ const Index = () => {
                 </div>
               </div>
             )}
+
+            {gcode && <GCodePreview gcode={gcode} />}
           </div>
 
           <aside>
