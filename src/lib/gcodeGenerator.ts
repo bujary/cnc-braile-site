@@ -3,7 +3,8 @@ import { BrailleText } from './brailleConverter';
 export interface GCodeConfig {
   zUpCommand: string;
   zDownCommand: string;
-  feedRate: number;
+  feedRateXY: number;
+  feedRateZ: number;
   dotDepth: number;
   safetyHeight: number;
 }
@@ -24,7 +25,7 @@ export const generateGCode = (
   // Initialize
   lines.push('G21 ; Set units to millimeters');
   lines.push('G90 ; Absolute positioning');
-  lines.push(`G0 Z${config.safetyHeight} ; Move to safety height`);
+  lines.push(`F${config.feedRateXY} ; Set XY feed rate`);
   lines.push('');
   
   // Process each character
@@ -36,14 +37,14 @@ export const generateGCode = (
       const y = (offsetY + dot.y).toFixed(3);
       
       // Move to position
-      lines.push(`G0 X${x} Y${y} ; Position for dot ${dotIndex + 1}`);
+      lines.push(`G0 X${x} Y${y} F${config.feedRateXY} ; Position for dot ${dotIndex + 1}`);
       
       // Lower tool
-      lines.push(config.zDownCommand);
+      lines.push(`${config.zDownCommand} F${config.feedRateZ}`);
       lines.push(`G4 P0.1 ; Dwell 0.1s`);
       
       // Raise tool
-      lines.push(config.zUpCommand);
+      lines.push(`${config.zUpCommand} F${config.feedRateZ}`);
     });
     
     lines.push('');

@@ -28,6 +28,10 @@ interface ControlPanelProps {
   onZUpCommandChange: (cmd: string) => void;
   zDownCommand: string;
   onZDownCommandChange: (cmd: string) => void;
+  feedRateXY: number;
+  onFeedRateXYChange: (rate: number) => void;
+  feedRateZ: number;
+  onFeedRateZChange: (rate: number) => void;
   onExportSVG: () => void;
   onExportGCode: () => void;
   customWidth?: number;
@@ -44,6 +48,10 @@ export const ControlPanel = ({
   onZUpCommandChange,
   zDownCommand,
   onZDownCommandChange,
+  feedRateXY,
+  onFeedRateXYChange,
+  feedRateZ,
+  onFeedRateZChange,
   onExportSVG,
   onExportGCode,
   customWidth = 200,
@@ -143,6 +151,28 @@ export const ControlPanel = ({
               value={zUpCommand}
               onChange={(e) => onZUpCommandChange(e.target.value)}
               placeholder="M3 S0"
+              className="font-mono bg-secondary border-border"
+            />
+          </div>
+          <div>
+            <Label htmlFor="feedrate-xy" className="text-xs text-muted-foreground">Feed Rate XY (mm/min)</Label>
+            <Input
+              id="feedrate-xy"
+              type="number"
+              value={feedRateXY}
+              onChange={(e) => onFeedRateXYChange(Number(e.target.value))}
+              placeholder="1000"
+              className="font-mono bg-secondary border-border"
+            />
+          </div>
+          <div>
+            <Label htmlFor="feedrate-z" className="text-xs text-muted-foreground">Feed Rate Z (mm/min)</Label>
+            <Input
+              id="feedrate-z"
+              type="number"
+              value={feedRateZ}
+              onChange={(e) => onFeedRateZChange(Number(e.target.value))}
+              placeholder="500"
               className="font-mono bg-secondary border-border"
             />
           </div>

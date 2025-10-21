@@ -23,6 +23,8 @@ const Index = () => {
   const [offsetY, setOffsetY] = useState(10);
   const [zUpCommand, setZUpCommand] = useState('M3 S0');
   const [zDownCommand, setZDownCommand] = useState('M3 S1000');
+  const [feedRateXY, setFeedRateXY] = useState(1000);
+  const [feedRateZ, setFeedRateZ] = useState(500);
   const dotSize = 2;
 
   useEffect(() => {
@@ -52,11 +54,12 @@ const Index = () => {
     return generateGCode(brailleData, offsetX, offsetY, {
       zUpCommand,
       zDownCommand,
-      feedRate: 1000,
+      feedRateXY,
+      feedRateZ,
       dotDepth: 0.5,
       safetyHeight: 5
     });
-  }, [brailleData, offsetX, offsetY, zUpCommand, zDownCommand]);
+  }, [brailleData, offsetX, offsetY, zUpCommand, zDownCommand, feedRateXY, feedRateZ]);
 
   const handleExportSVG = () => {
     if (!brailleData) {
@@ -95,20 +98,20 @@ const Index = () => {
     : paperSize;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b border-border bg-card">
         <div className="container mx-auto px-4 py-4">
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
               <span className="text-primary-foreground font-bold">B</span>
             </div>
-            Conversor de Texto para Braille
+            Conversor Braile CNC
             <span className="text-xs font-mono text-muted-foreground ml-2 px-2 py-1 bg-secondary rounded">
               GRBL 0.9j
             </span>
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Exportação SVG e G-code para CNC
+            Exportação SVG e G-code para CNC · by Miguel Bujary
           </p>
         </div>
       </header>
@@ -163,11 +166,9 @@ const Index = () => {
                 </div>
               </div>
             )}
-
-            {gcode && <GCodePreview gcode={gcode} />}
           </div>
 
-          <aside>
+          <aside className="space-y-4">
             <ControlPanel
               text={text}
               onTextChange={setText}
@@ -177,15 +178,29 @@ const Index = () => {
               onZUpCommandChange={setZUpCommand}
               zDownCommand={zDownCommand}
               onZDownCommandChange={setZDownCommand}
+              feedRateXY={feedRateXY}
+              onFeedRateXYChange={setFeedRateXY}
+              feedRateZ={feedRateZ}
+              onFeedRateZChange={setFeedRateZ}
               onExportSVG={handleExportSVG}
               onExportGCode={handleExportGCode}
               customWidth={customWidth}
               customHeight={customHeight}
               onCustomSizeChange={handleCustomSizeChange}
             />
+            
+            {gcode && <GCodePreview gcode={gcode} />}
           </aside>
         </div>
       </main>
+
+      <footer className="border-t border-border bg-card mt-auto">
+        <div className="container mx-auto px-4 py-4">
+          <p className="text-xs text-center text-muted-foreground">
+            © 2025 Miguel Bujary · Todos os direitos reservados
+          </p>
+        </div>
+      </footer>
     </div>
   );
 };
