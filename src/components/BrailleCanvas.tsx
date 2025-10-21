@@ -21,6 +21,7 @@ export const BrailleCanvas = ({
   dotSize
 }: BrailleCanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+<<<<<<< HEAD
   const containerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -42,6 +43,11 @@ export const BrailleCanvas = ({
     window.addEventListener('resize', updateScale);
     return () => window.removeEventListener('resize', updateScale);
   }, [paperWidth]);
+=======
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const scale = 3; // 3 pixels per mm for display
+>>>>>>> origin/main
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -105,6 +111,7 @@ export const BrailleCanvas = ({
     }
   }, [brailleData, paperWidth, paperHeight, offsetX, offsetY, dotSize, scale]);
 
+<<<<<<< HEAD
   const getMousePos = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
@@ -120,14 +127,24 @@ export const BrailleCanvas = ({
     const pos = getMousePos(e);
     setIsDragging(true);
     setDragStart({ x: pos.x - offsetX * scale, y: pos.y - offsetY * scale });
+=======
+  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    setIsDragging(true);
+    setDragStart({ x: e.clientX - offsetX * scale, y: e.clientY - offsetY * scale });
+>>>>>>> origin/main
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (!isDragging || !brailleData) return;
 
+<<<<<<< HEAD
     const pos = getMousePos(e);
     const newX = (pos.x - dragStart.x) / scale;
     const newY = (pos.y - dragStart.y) / scale;
+=======
+    const newX = (e.clientX - dragStart.x) / scale;
+    const newY = (e.clientY - dragStart.y) / scale;
+>>>>>>> origin/main
 
     // Clamp values to keep text inside paper bounds
     const clampedX = Math.max(0, Math.min(newX, paperWidth - brailleData.width));
@@ -141,18 +158,30 @@ export const BrailleCanvas = ({
   };
 
   return (
+<<<<<<< HEAD
     <div ref={containerRef} className="relative bg-canvas-bg rounded-lg p-2 sm:p-4 overflow-auto max-w-full">
+=======
+    <div className="relative bg-canvas-bg rounded-lg p-4 overflow-auto">
+>>>>>>> origin/main
       <canvas
         ref={canvasRef}
         width={paperWidth * scale}
         height={paperHeight * scale}
+<<<<<<< HEAD
         className="cursor-move border border-border rounded max-w-full h-auto"
+=======
+        className="cursor-move border border-border rounded"
+>>>>>>> origin/main
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseUp}
       />
+<<<<<<< HEAD
       <div className="absolute top-2 sm:top-6 left-2 sm:left-6 bg-card/90 px-2 sm:px-3 py-1 sm:py-1.5 rounded text-xs font-mono text-muted-foreground">
+=======
+      <div className="absolute top-6 left-6 bg-card/90 px-3 py-1.5 rounded text-xs font-mono text-muted-foreground">
+>>>>>>> origin/main
         X: {offsetX.toFixed(1)}mm Y: {offsetY.toFixed(1)}mm
       </div>
     </div>
